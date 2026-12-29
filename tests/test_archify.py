@@ -295,8 +295,11 @@ class TestArchify(unittest.TestCase):
         orig_fn = archify.is_reparse_or_symlink
 
         def fake_check(p):
-            if Path(p) == reparse_file:
-                return True
+            try:
+                if Path(p).resolve() == reparse_file.resolve():
+                    return True
+            except OSError:
+                pass
             return orig_fn(p)
 
         with mock.patch.object(archify, "is_reparse_or_symlink", side_effect=fake_check):
